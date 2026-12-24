@@ -6,7 +6,7 @@ import { initializeApp, deleteApp, getApps } from 'firebase/app';
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { getAuth as adminAuth } from 'firebase-admin/auth';
-import { createBackend, todayIST, addDays, farmerEmail } from '../shared/backend.js';
+import { createBackend, todayIST, addDays, farmerEmail } from '../src/shared/backend.js';
 import { seed } from '../scripts/seed.js';
 
 const today = todayIST();

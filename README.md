@@ -4,11 +4,12 @@ An ERP for Krishi Vigyan Kendras (KVKs) and a farmer app for booking KVK farm ma
 
 | Part | Who uses it | URL when deployed |
 |---|---|---|
-| **KVK ERP** (`apps/erp`) | KVK managers & staff, national admins | `https://kvk-management-system.web.app/erp` |
-| **KVK Kisan farmer app** (`apps/farmer`) | Farmers, on any phone (installable PWA, Hindi/English) | `https://kvk-management-system.web.app/` |
+| **KVK ERP** (`src/erp`) | KVK managers & staff, national admins | `https://kvk-management-system.web.app/erp` |
+| **KVK Kisan farmer app** (`src/farmer`) | Farmers, on any phone (installable PWA, Hindi/English) | `https://kvk-management-system.web.app/` |
 
 Runs on the **free Spark plan**: Firebase Hosting + Authentication + Firestore only (no Cloud Functions).
-Both apps use the same data layer, `shared/backend.js`, which talks to Firestore directly.
+It is one web app with two pages: the farmer site at `/` and the ERP at `/erp`, built together by one `npm run build`.
+Both use the same data layer, `src/shared/backend.js`, which talks to Firestore directly.
 `firestore.rules` is the real access control.
 
 ## What it does
@@ -60,8 +61,7 @@ Requirements: Node 22+, Java 11+ (for the Firestore emulator).
 npm install
 npm run emulators          # terminal 1: Auth + Firestore emulators (UI at http://127.0.0.1:4001)
 npm run seed               # terminal 2: demo data (10 KVKs, equipment, stock, farmers, bookings, staff logins)
-npm run dev:erp            # http://localhost:5173/erp/
-npm run dev:farmer         # http://localhost:5174/
+npm run dev:web            # farmer site http://localhost:5173/ and ERP http://localhost:5173/erp
 npm test                   # 11 tests of the data layer AND the security rules, against the emulators
 ```
 
@@ -74,8 +74,7 @@ Console setup (done): Email/Password and Phone sign-in on, Firestore in `asia-so
 test phone numbers added under Authentication → Sign-in method → Phone. On Spark, real SMS OTPs are not sent;
 farmers sign in with the test numbers and their fixed codes. Moving to Blaze later enables real SMS with no code change.
 
-1. Register a web app and put its config in `apps/erp/.env.production` and `apps/farmer/.env.production`
-   (see the `.env.production.example` files):
+1. Register a web app and put its config in `.env.production` (see `.env.production.example`):
    ```bash
    firebase apps:create web "KVK web" --project kvk-management-system
    firebase apps:sdkconfig web --project kvk-management-system
@@ -103,10 +102,10 @@ Creates: national admin `admin@kvk.in`; managers `manager.ludhiana@kvk.in`, `man
 
 Zero configuration: in Vercel, **Add New → Project → Import** `ms-walia/kvk-management-system` and press **Deploy**.
 `vercel.json` sets the build, and the public Firebase web config for `kvk-management-system` is built into the apps
-(`shared/firebase.js`; `VITE_FIREBASE_*` env vars override it if you ever point at another project).
+(`src/shared/firebase.js`; `VITE_FIREBASE_*` env vars override it if you ever point at another project).
 The farmer app is served at `/` and the ERP at `/erp`. Email/password sign-in works on any domain, so no Firebase
 console change is needed. Staff and farmer sign-ins are kept separate, so both can be open in one browser.
-Leave the Vercel project's **Root Directory empty**: a project pointed at `apps/erp` ignores `vercel.json` and fails to build. If you change `firestore.rules`, publish them with
+Leave the Vercel project's **Root Directory** as `./`. If you change `firestore.rules`, publish them with
 `npx firebase deploy --only firestore --project kvk-management-system`.
 
 ## Next steps (not built yet)
@@ -114,6 +113,6 @@ Leave the Vercel project's **Root Directory empty**: a project pointed at `apps/
 - SMS / WhatsApp notifications when a booking is approved or rejected.
 - Online payment of rent (UPI) and printable receipts.
 - Farmer requests for feed/fertilizer (reserve and pick up).
-- More languages (Punjabi, Marathi, Tamil, Telugu, Bengali…) in `apps/farmer/src/i18n.js`.
+- More languages (Punjabi, Marathi, Tamil, Telugu, Bengali…) in `src/farmer/i18n.js`.
 - Reports export (Excel) for ICAR/ATARI.
 - Native Android app on the same API.

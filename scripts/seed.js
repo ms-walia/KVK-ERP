@@ -3,8 +3,8 @@
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { todayIST, addDays, demoTrainings } from '../shared/backend.js';
-import { DEMO_KVKS as KVKS, DEMO_EQUIPMENT as EQUIPMENT, DEMO_STOCK as STOCK, DEMO_TRAININGS, DEMO_TRAINING_DOCS, DEMO_TRAINING_STEPS } from '../shared/demo-data.js';
+import { todayIST, addDays, demoTrainings } from '../src/shared/backend.js';
+import { DEMO_KVKS as KVKS, DEMO_EQUIPMENT as EQUIPMENT, DEMO_STOCK as STOCK, DEMO_TRAININGS, DEMO_TRAINING_DOCS, DEMO_TRAINING_STEPS } from '../src/shared/demo-data.js';
 
 if (!getApps().length) initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'demo-kvk' });
 const db = getFirestore();

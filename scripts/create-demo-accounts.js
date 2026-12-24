@@ -7,7 +7,7 @@
 import { initializeApp, deleteApp, getApps } from 'firebase/app';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, doc, getDoc, connectFirestoreEmulator } from 'firebase/firestore';
-import { createBackend, farmerEmail, todayIST, addDays } from '../shared/backend.js';
+import { createBackend, farmerEmail, todayIST, addDays } from '../src/shared/backend.js';
 
 const apiKey = process.env.FIREBASE_API_KEY;
 const projectId = process.env.FIREBASE_PROJECT_ID || 'kvk-management-system';

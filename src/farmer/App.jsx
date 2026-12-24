@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
-import { farmerEmail } from '../../../shared/backend.js';
+import { farmerEmail } from '../shared/backend.js';
 import { auth } from './firebase.js';
 import { api, prefs, today, addDays, daysBetween, inr, fmtDate } from './api.js';
 import { makeT } from './i18n.js';

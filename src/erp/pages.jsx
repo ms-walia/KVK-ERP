@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { api, inr, fmtDate } from './api.js';
 import { useLoad, Badge, Modal, ActionForm, Field, ErrorBox, Loading, Empty, Tabs } from './ui.jsx';
-import { TRAINING_CATEGORIES, MAX_FORM_BYTES } from '../../../shared/backend.js';
-import { DEMO_TRAINING_DOCS, DEMO_TRAINING_STEPS } from '../../../shared/demo-data.js';
+import { TRAINING_CATEGORIES, MAX_FORM_BYTES } from '../shared/backend.js';
+import { DEMO_TRAINING_DOCS, DEMO_TRAINING_STEPS } from '../shared/demo-data.js';
 
 const Stat = ({ label, value, tone, onClick }) => (
   <button className={`stat ${tone || ''}`} onClick={onClick} disabled={!onClick}>
