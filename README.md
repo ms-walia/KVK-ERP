@@ -62,7 +62,7 @@ npm run emulators          # terminal 1: Auth + Firestore emulators (UI at http:
 npm run seed               # terminal 2: demo data (10 KVKs, equipment, stock, farmers, bookings, staff logins)
 npm run dev:erp            # http://localhost:5173/erp/
 npm run dev:farmer         # http://localhost:5174/
-npm test                   # 10 tests of the data layer AND the security rules, against the emulators
+npm test                   # 11 tests of the data layer AND the security rules, against the emulators
 ```
 
 Demo logins (emulator only): `admin@kvk.in` / `admin12345`, `manager.ludhiana@kvk.in` / `manager123`,
@@ -103,9 +103,10 @@ Creates: national admin `admin@kvk.in`; managers `manager.ludhiana@kvk.in`, `man
 
 Zero configuration: in Vercel, **Add New → Project → Import** `ms-walia/kvk-management-system` and press **Deploy**.
 `vercel.json` sets the build, and the public Firebase web config for `kvk-management-system` is built into the apps
-(`apps/*/src/firebase.js`; `VITE_FIREBASE_*` env vars override it if you ever point at another project).
+(`shared/firebase.js`; `VITE_FIREBASE_*` env vars override it if you ever point at another project).
 The farmer app is served at `/` and the ERP at `/erp`. Email/password sign-in works on any domain, so no Firebase
-console change is needed. If you change `firestore.rules`, publish them with
+console change is needed. Staff and farmer sign-ins are kept separate, so both can be open in one browser.
+Leave the Vercel project's **Root Directory empty**: a project pointed at `apps/erp` ignores `vercel.json` and fails to build. If you change `firestore.rules`, publish them with
 `npx firebase deploy --only firestore --project kvk-management-system`.
 
 ## Next steps (not built yet)

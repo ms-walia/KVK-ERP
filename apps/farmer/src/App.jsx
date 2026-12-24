@@ -414,7 +414,12 @@ export default function App() {
   useEffect(() => onAuthStateChanged(auth, async (u) => {
     setUser(u);
     if (!u) return setFarmer(null);
-    try { setFarmer(await api('/farmer/me')); } catch { setFarmer(null); }
+    try { setFarmer(await api('/farmer/me')); }
+    catch (e) {
+      setFarmer(null);
+      // A staff login left over from before the ERP had its own sign-in: not a farmer account.
+      if (e.status === 403) await signOut(auth);
+    }
   }), []);
 
   const kvkId = farmer?.kvk_id || browseKvk?.id;

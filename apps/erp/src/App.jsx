@@ -75,7 +75,10 @@ function Login() {
   );
 }
 
-const readPage = () => (location.hash.slice(1) || 'dashboard');
+// Pages live in the hash (/erp#bookings). Links typed as /erp/bookings are turned into that form.
+const pathPage = location.pathname.replace(/^\/erp\/?/, '').replace(/\/$/, '');
+if (pathPage) history.replaceState(null, '', `/erp#${location.hash.slice(1) || pathPage}`);
+const readPage = () => (NAV.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard');
 
 export default function App() {
   const [s, setS] = useState(undefined); // undefined = checking, null = signed out
