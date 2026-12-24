@@ -330,7 +330,9 @@ export function createBackend(app) {
       list(query(B, where('kvk_id', '==', kvk), where('status', 'in', ['requested', 'approved', 'issued']))),
       list(query(C('stock_items'), where('kvk_id', '==', kvk), where('active', '==', true))),
       list(query(B, where('kvk_id', '==', kvk), where('status', 'in', ['issued', 'returned']), where('start_date', '>=', monthStart))),
-      count(query(C('trainings'), where('kvk_id', '==', kvk), where('status', '==', 'proposed'))),
+      // Until the trainings rules are deployed this read is refused; that must not take down the dashboard.
+      count(query(C('trainings'), where('kvk_id', '==', kvk), where('status', '==', 'proposed')))
+        .catch((e) => { if (e.code === 'permission-denied') return 0; throw e; }),
     ]);
     const mini = ({ id, ref, qty, start_date, end_date, equipment_name, farmer_name, phone }) => ({ id, ref, qty, start_date, end_date, equipment_name, farmer_name, phone });
     return {
