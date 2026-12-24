@@ -98,9 +98,19 @@ Creates: national admin `admin@kvk.in`; managers `manager.ludhiana@kvk.in`, `man
 `manager.baramati@kvk.in`; staff `staff.ludhiana@kvk.in`; farmers (mobile number logins) `9876500001`, `9876500002`
 (verified, Ludhiana), `9876500003` (awaiting verification, Ludhiana), `9876500011` (verified, Karnal); a few bookings.
 
-## Deploy the web apps on Vercel
+## Deploy on Hostinger
 
-Zero configuration: in Vercel, **Add New → Project → Import** `ms-walia/kvk-management-system` and press **Deploy**.
+The farmer site and the ERP are one deployment: one `npm run build`, one output folder (`dist`).
+
+- **From GitHub (recommended):** hPanel → Websites → Add website → Web app → Import your Git repository → `KVK-ERP`.
+  Framework Vite, Node.js 22, build command `npm run build`, output directory `dist`, no entry file, no environment
+  variables. Every push to `main` redeploys.
+- **By uploading files:** run `npm ci && npm run build`, then upload everything *inside* `dist` to `public_html`,
+  including the hidden `.htaccess` file, which makes `/erp` and direct links work.
+
+## Deploy on Vercel
+
+Zero configuration: in Vercel, **Add New → Project → Import** `ms-walia/KVK-ERP` and press **Deploy**.
 `vercel.json` sets the build, and the public Firebase web config for `kvk-management-system` is built into the apps
 (`src/shared/firebase.js`; `VITE_FIREBASE_*` env vars override it if you ever point at another project).
 The farmer app is served at `/` and the ERP at `/erp`. Email/password sign-in works on any domain, so no Firebase
