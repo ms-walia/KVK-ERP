@@ -4,13 +4,18 @@ An ERP for Krishi Vigyan Kendras (KVKs) and a farmer app for booking KVK farm ma
 
 | Part | Who uses it | URL when deployed |
 |---|---|---|
-| **KVK ERP** (`src/erp`) | KVK managers & staff, national admins | `https://kvk-management-system.web.app/erp` |
+| **KVK ERP** (`src/erp`) | KVK managers & staff, national admins (installable as its own app) | `https://kvk-management-system.web.app/erp` |
 | **KVK Kisan farmer app** (`src/farmer`) | Farmers, on any phone (installable PWA, Hindi/English) | `https://kvk-management-system.web.app/` |
 
 Runs on the **free Spark plan**: Firebase Hosting + Authentication + Firestore only (no Cloud Functions).
 It is one web app with two pages: the farmer site at `/` and the ERP at `/erp`, built together by one `npm run build`.
 Both use the same data layer, `src/shared/backend.js`, which talks to Firestore directly.
 `firestore.rules` is the real access control.
+
+Each part installs as a separate app from the browser (Chrome/Edge: install icon in the address bar or menu; iPhone: Share →
+Add to Home Screen). The farmer app uses `public/manifest.webmanifest`, the ERP `public/erp/manifest.webmanifest`. The ERP is
+not cached for offline use: it needs a connection. Because the farmer app covers the whole address, a browser that already has
+it installed may not offer the ERP; install the ERP first on a device that needs both.
 
 ## What it does
 
