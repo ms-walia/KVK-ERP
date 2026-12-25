@@ -3,7 +3,7 @@
   --green: #2f7d32; --green-d: #1f5d23; --green-l: #e7f3e4;
   --amber: #b26a00; --amber-l: #fff3dc; --red: #b3261e; --red-l: #fde8e6; --blue: #1c5fa8; --blue-l: #e5effa;
   --side: #183a1c;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Gurmukhi', sans-serif;
   color: var(--ink); background: var(--bg);
 }
 * { box-sizing: border-box; }
@@ -41,7 +41,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #9fcf9c; border-c
 .side-foot button { color: #cfdccb; padding-left: 0; margin-top: 6px; }
 main { flex: 1; min-width: 0; }
 .top { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 24px; display: flex; align-items: center; gap: 12px; min-height: 56px; position: sticky; top: 0; z-index: 5; }
-.kvk-pick { max-width: 360px; }
+.kvk-pick { max-width: 360px; min-width: 0; }
+.lang-pick { width: auto; flex-shrink: 0; margin-left: auto; padding: 6px 8px; }
+.login-lang { display: flex; margin-bottom: 14px; }
 .burger { display: none; font-size: 20px; }
 .content { padding: 24px; max-width: 1200px; }
 

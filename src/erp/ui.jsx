@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';
+import { t, msg } from './i18n.js';
 
 /** Load data from the API; returns [data, error, reload]. */
 export function useLoad(path, deps = []) {
@@ -20,7 +21,8 @@ const STATUS_LABEL = {
   issued: 'Out with farmer', returned: 'Returned', pending: 'Needs verification', verified: 'Verified', new: 'Profile incomplete',
   in: 'In stock', low: 'Low', out: 'Out of stock',
 };
-export const Badge = ({ s }) => <span className={`badge b-${s}`}>{STATUS_LABEL[s] || s}</span>;
+export const ROLE_LABEL = { admin: 'National admin', manager: 'Manager', staff: 'Staff' };
+export const Badge = ({ s }) => <span className={`badge b-${s}`}>{t(STATUS_LABEL[s] || s)}</span>;
 
 export function Modal({ title, onClose, children }) {
   useEffect(() => {
@@ -31,7 +33,7 @@ export function Modal({ title, onClose, children }) {
   return (
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-label={title}>
-        <div className="modal-head"><h3>{title}</h3><button className="ghost" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="modal-head"><h3>{title}</h3><button className="ghost" onClick={onClose} aria-label={t('Close')}>✕</button></div>
         {children}
       </div>
     </div>
@@ -39,7 +41,7 @@ export function Modal({ title, onClose, children }) {
 }
 
 /** A form whose submit calls an async action and shows its error. */
-export function ActionForm({ onSubmit, submitLabel = 'Save', children, danger }) {
+export function ActionForm({ onSubmit, submitLabel = t('Save'), children, danger }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   return (
@@ -54,16 +56,16 @@ export function ActionForm({ onSubmit, submitLabel = 'Save', children, danger })
       }}
     >
       {children}
-      {err && <div className="error">{err}</div>}
-      <button className={danger ? 'danger' : 'primary'} disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
+      {err && <div className="error">{msg(err)}</div>}
+      <button className={danger ? 'danger' : 'primary'} disabled={busy}>{busy ? t('Saving…') : submitLabel}</button>
     </form>
   );
 }
 
 export const Field = ({ label, children }) => <label className="field"><span>{label}</span>{children}</label>;
 
-export function ErrorBox({ error }) { return error ? <div className="error">{error}</div> : null; }
-export function Loading() { return <div className="muted pad">Loading…</div>; }
+export function ErrorBox({ error }) { return error ? <div className="error">{msg(error)}</div> : null; }
+export function Loading() { return <div className="muted pad">{t('Loading…')}</div>; }
 export function Empty({ children }) { return <div className="empty">{children}</div>; }
 
 export function Tabs({ value, onChange, options }) {

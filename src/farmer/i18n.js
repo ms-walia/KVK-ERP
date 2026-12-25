@@ -1,4 +1,7 @@
-// English and Hindi strings. Add more languages (Punjabi, Marathi, Tamil…) by adding a key here.
+// Farmer site text in English, Hindi and Punjabi. To add a language, add a block here, an entry in
+// LANGS in src/shared/i18n.js and its words in the tables there and in src/erp/i18n.js.
+import { fill } from '../shared/i18n.js';
+
 export const STRINGS = {
   en: {
     app: 'KVK Kisan', tagline: 'Rent farm machines and buy certified inputs from your Krishi Vigyan Kendra',
@@ -7,7 +10,7 @@ export const STRINGS = {
     findKvk: 'Find your KVK', state: 'State', district: 'District', chooseKvk: 'Choose KVK', choose: 'Choose…',
     yourKvk: 'Your KVK', change: 'Change', call: 'Call',
     equipment: 'Machines', stock: 'Feeds & fertilizers', bookings: 'My bookings', profile: 'Profile',
-    from: 'From', to: 'To', perDay: '/day', free: 'free', notFree: 'Booked', of: 'of',
+    from: 'From', to: 'To', perDay: '/day', freeOf: '{n} of {total} free', notFree: 'Booked',
     book: 'Book', bookNow: 'Send booking request', qty: 'How many', days: 'days', total: 'Total rent',
     note: 'Note for KVK (optional)', maxDays: 'Max {n} days per booking',
     signInToBook: 'Sign in to book', verifyFirst: 'Your KVK must verify you before you can book',
@@ -40,6 +43,7 @@ export const STRINGS = {
     trStep2: 'Fill it in and keep the documents listed below ready.',
     trStep3: 'Submit the form with the documents at the KVK office before the last date.',
     f4: 'See upcoming trainings, download the form and apply at your KVK',
+    language: 'Language', close: 'Close', kvkNote: 'KVK',
   },
   hi: {
     app: 'केवीके किसान', tagline: 'अपने कृषि विज्ञान केंद्र से कृषि यंत्र किराये पर लें और प्रमाणित खाद-बीज खरीदें',
@@ -48,7 +52,7 @@ export const STRINGS = {
     findKvk: 'अपना केवीके चुनें', state: 'राज्य', district: 'ज़िला', chooseKvk: 'केवीके चुनें', choose: 'चुनें…',
     yourKvk: 'आपका केवीके', change: 'बदलें', call: 'कॉल करें',
     equipment: 'यंत्र', stock: 'चारा और खाद', bookings: 'मेरी बुकिंग', profile: 'प्रोफ़ाइल',
-    from: 'से', to: 'तक', perDay: '/दिन', free: 'उपलब्ध', notFree: 'बुक है', of: 'में से',
+    from: 'से', to: 'तक', perDay: '/दिन', freeOf: '{total} में से {n} उपलब्ध', notFree: 'बुक है',
     book: 'बुक करें', bookNow: 'बुकिंग अनुरोध भेजें', qty: 'कितने', days: 'दिन', total: 'कुल किराया',
     note: 'केवीके के लिए संदेश (वैकल्पिक)', maxDays: 'एक बार में अधिकतम {n} दिन',
     signInToBook: 'बुक करने के लिए लॉगिन करें', verifyFirst: 'बुकिंग से पहले केवीके द्वारा सत्यापन ज़रूरी है',
@@ -81,8 +85,50 @@ export const STRINGS = {
     trStep2: 'फॉर्म भरें और नीचे दिए दस्तावेज़ तैयार रखें।',
     trStep3: 'अंतिम तिथि से पहले फॉर्म और दस्तावेज़ केवीके कार्यालय में जमा करें।',
     f4: 'आगामी प्रशिक्षण देखें, फॉर्म डाउनलोड करें और केवीके में आवेदन करें',
+    language: 'भाषा', close: 'बंद करें', kvkNote: 'केवीके',
+  },
+  pa: {
+    app: 'ਕੇਵੀਕੇ ਕਿਸਾਨ', tagline: 'ਆਪਣੇ ਕ੍ਰਿਸ਼ੀ ਵਿਗਿਆਨ ਕੇਂਦਰ ਤੋਂ ਖੇਤੀ ਮਸ਼ੀਨਾਂ ਕਿਰਾਏ ਤੇ ਲਓ ਅਤੇ ਪ੍ਰਮਾਣਿਤ ਖਾਦ-ਬੀਜ ਖਰੀਦੋ',
+    phone: 'ਮੋਬਾਈਲ ਨੰਬਰ', sendOtp: 'ਓਟੀਪੀ ਭੇਜੋ', otp: '6 ਅੰਕਾਂ ਦਾ ਓਟੀਪੀ ਭਰੋ', verify: 'ਤਸਦੀਕ ਕਰੋ',
+    changeNumber: 'ਨੰਬਰ ਬਦਲੋ', devOtp: 'ਟੈਸਟ ਓਟੀਪੀ', browse: 'ਲੌਗਇਨ ਕੀਤੇ ਬਿਨਾਂ ਦੇਖੋ',
+    findKvk: 'ਆਪਣਾ ਕੇਵੀਕੇ ਲੱਭੋ', state: 'ਰਾਜ', district: 'ਜ਼ਿਲ੍ਹਾ', chooseKvk: 'ਕੇਵੀਕੇ ਚੁਣੋ', choose: 'ਚੁਣੋ…',
+    yourKvk: 'ਤੁਹਾਡਾ ਕੇਵੀਕੇ', change: 'ਬਦਲੋ', call: 'ਫ਼ੋਨ ਕਰੋ',
+    equipment: 'ਮਸ਼ੀਨਾਂ', stock: 'ਫੀਡ ਅਤੇ ਖਾਦ', bookings: 'ਮੇਰੀ ਬੁਕਿੰਗ', profile: 'ਪ੍ਰੋਫ਼ਾਈਲ',
+    from: 'ਤੋਂ', to: 'ਤੱਕ', perDay: '/ਦਿਨ', freeOf: '{total} ਵਿੱਚੋਂ {n} ਉਪਲਬਧ', notFree: 'ਬੁੱਕ ਹੈ',
+    book: 'ਬੁੱਕ ਕਰੋ', bookNow: 'ਬੁਕਿੰਗ ਲਈ ਬੇਨਤੀ ਭੇਜੋ', qty: 'ਕਿੰਨੇ', days: 'ਦਿਨ', total: 'ਕੁੱਲ ਕਿਰਾਇਆ',
+    note: 'ਕੇਵੀਕੇ ਲਈ ਸੁਨੇਹਾ (ਜੇ ਚਾਹੋ)', maxDays: 'ਇੱਕ ਵਾਰ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {n} ਦਿਨ',
+    signInToBook: 'ਬੁੱਕ ਕਰਨ ਲਈ ਲੌਗਇਨ ਕਰੋ', verifyFirst: 'ਬੁਕਿੰਗ ਤੋਂ ਪਹਿਲਾਂ ਕੇਵੀਕੇ ਵੱਲੋਂ ਤਸਦੀਕ ਜ਼ਰੂਰੀ ਹੈ',
+    requested: 'ਬੇਨਤੀ ਭੇਜੀ ਗਈ! ਕੇਵੀਕੇ ਜਲਦੀ ਮਨਜ਼ੂਰ ਕਰੇਗਾ।',
+    st_requested: 'ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ', st_approved: 'ਮਨਜ਼ੂਰ – ਕੇਵੀਕੇ ਤੋਂ ਲਓ', st_rejected: 'ਨਾਮਨਜ਼ੂਰ',
+    st_cancelled: 'ਰੱਦ', st_issued: 'ਤੁਹਾਡੇ ਕੋਲ – ਸਮੇਂ ਸਿਰ ਮੋੜੋ', st_returned: 'ਮੋੜ ਦਿੱਤਾ',
+    cancel: 'ਬੁਕਿੰਗ ਰੱਦ ਕਰੋ', noBookings: 'ਅਜੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ। ਮਸ਼ੀਨਾਂ ਟੈਬ ਤੋਂ ਬੁੱਕ ਕਰੋ।',
+    inStock: 'ਉਪਲਬਧ', low: 'ਥੋੜ੍ਹਾ ਬਚਿਆ', out: 'ਖ਼ਤਮ', certified: 'ਕੇਵੀਕੇ ਪ੍ਰਮਾਣਿਤ',
+    feed: 'ਪਸ਼ੂ ਫੀਡ', fertilizer: 'ਖਾਦਾਂ', seed: 'ਬੀਜ', other: 'ਹੋਰ', buyAtKvk: 'ਕੇਵੀਕੇ ਕਾਊਂਟਰ ਤੋਂ ਖਰੀਦੋ। ਕੀਮਤ ਪ੍ਰਤੀ ਇਕਾਈ।',
+    name: 'ਪੂਰਾ ਨਾਂ', village: 'ਪਿੰਡ', idType: 'ਪਛਾਣ ਪੱਤਰ', idLast4: 'ਪਛਾਣ ਪੱਤਰ ਦੇ ਆਖਰੀ 4 ਅੰਕ', land: 'ਜ਼ਮੀਨ (ਏਕੜ)',
+    save: 'ਸੇਵ ਕਰੋ', submitForVerify: 'ਤਸਦੀਕ ਲਈ ਭੇਜੋ', signOut: 'ਲੌਗ ਆਊਟ',
+    s_new: 'ਤਸਦੀਕ ਲਈ ਪ੍ਰੋਫ਼ਾਈਲ ਪੂਰੀ ਕਰੋ', s_pending: 'ਕੇਵੀਕੇ ਦੀ ਤਸਦੀਕ ਬਾਕੀ ਹੈ। ਕੇਵੀਕੇ ਜਾਣ ਵੇਲੇ ਪਛਾਣ ਪੱਤਰ ਨਾਲ ਲਿਆਓ।',
+    s_verified: 'ਤਸਦੀਕਸ਼ੁਦਾ ਕਿਸਾਨ', s_rejected: 'ਤਸਦੀਕ ਨਾਮਨਜ਼ੂਰ', offline: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਸੇਵ ਕੀਤੀ ਜਾਣਕਾਰੀ ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ।',
+    allMachines: 'ਸਾਰੇ', availableOnly: 'ਸਿਰਫ਼ ਉਪਲਬਧ',
+    signIn: 'ਲੌਗਇਨ', signUp: 'ਨਵਾਂ ਖਾਤਾ ਬਣਾਓ', password: 'ਪਾਸਵਰਡ',
+    signUpHint: 'ਖਾਤਾ ਬਣਾਉਣ ਤੋਂ ਬਾਅਦ ਪ੍ਰੋਫ਼ਾਈਲ ਭਰੋ। ਬੁਕਿੰਗ ਤੋਂ ਪਹਿਲਾਂ ਕੇਵੀਕੇ ਤੁਹਾਡੀ ਤਸਦੀਕ ਕਰੇਗਾ।',
+    badPhone: 'ਸਹੀ 10 ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ ਭਰੋ', shortPw: 'ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰਾਂ ਦਾ ਹੋਵੇ',
+    exists: 'ਇਸ ਨੰਬਰ ਨਾਲ ਖਾਤਾ ਪਹਿਲਾਂ ਹੀ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਲੌਗਇਨ ਕਰੋ।', wrongPw: 'ਮੋਬਾਈਲ ਨੰਬਰ ਜਾਂ ਪਾਸਵਰਡ ਗਲਤ ਹੈ',
+    tooMany: 'ਬਹੁਤ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਹੋ ਗਈ। ਬਾਅਦ ਵਿੱਚ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    f1: 'ਦੇਖੋ ਤੁਹਾਡੇ ਕੇਵੀਕੇ ਵਿੱਚ ਕਿਹੜੀਆਂ ਮਸ਼ੀਨਾਂ ਕਿਸ ਦਿਨ ਉਪਲਬਧ ਹਨ', f2: 'ਪ੍ਰਮਾਣਿਤ ਫੀਡ, ਖਾਦ ਅਤੇ ਬੀਜ ਦਾ ਸਟਾਕ ਦੇਖੋ', f3: 'ਕੇਵੀਕੇ ਦੀ ਤਸਦੀਕ ਤੋਂ ਬਾਅਦ ਆਨਲਾਈਨ ਬੁੱਕ ਕਰੋ',
+    trainings: 'ਸਿਖਲਾਈ', trNone: 'ਇਸ ਕੇਵੀਕੇ ਵਿੱਚ ਫਿਲਹਾਲ ਕੋਈ ਆਉਣ ਵਾਲੀ ਸਿਖਲਾਈ ਨਹੀਂ ਹੈ। ਜਲਦੀ ਫਿਰ ਦੇਖੋ।',
+    trRegisterAtKvk: 'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਕੇਵੀਕੇ ਦਫ਼ਤਰ ਵਿੱਚ ਹੁੰਦੀ ਹੈ। ਭਰਿਆ ਹੋਇਆ ਫਾਰਮ ਅਤੇ ਦੱਸੇ ਗਏ ਦਸਤਾਵੇਜ਼ ਨਾਲ ਲਿਆਓ।',
+    trRunning: 'ਚੱਲ ਰਹੀ ਹੈ', trApplyBy: '{d} ਤੱਕ ਅਰਜ਼ੀ ਦਿਓ', trOpen: 'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਖੁੱਲ੍ਹੀ ਹੈ', trClosed: 'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਬੰਦ',
+    trClosedLong: 'ਅਰਜ਼ੀ ਦੀ ਆਖਰੀ ਤਾਰੀਖ਼ ਲੰਘ ਗਈ ਹੈ। ਸੀਟ ਬਾਰੇ ਪੁੱਛਣ ਲਈ ਕੇਵੀਕੇ ਨੂੰ ਫ਼ੋਨ ਕਰੋ।',
+    trHowToApply: 'ਅਰਜ਼ੀ ਕਿਵੇਂ ਦੇਣੀ ਹੈ', trDates: 'ਤਾਰੀਖ਼ਾਂ', trTiming: 'ਸਮਾਂ', trLastDate: 'ਅਰਜ਼ੀ ਦੀ ਆਖਰੀ ਤਾਰੀਖ਼', trFee: 'ਫੀਸ', trFree: 'ਮੁਫ਼ਤ',
+    trSeats: 'ਸੀਟਾਂ', trWho: 'ਕੌਣ ਅਰਜ਼ੀ ਦੇ ਸਕਦਾ ਹੈ', trVenue: 'ਥਾਂ', trDocs: 'ਲੋੜੀਂਦੇ ਦਸਤਾਵੇਜ਼', trForm: 'ਅਰਜ਼ੀ ਫਾਰਮ',
+    trDocsAsk: 'ਕਿਹੜੇ ਦਸਤਾਵੇਜ਼ ਲਿਆਉਣੇ ਹਨ, ਇਹ ਕੇਵੀਕੇ ਤੋਂ ਪੁੱਛੋ।', trDownload: 'ਅਰਜ਼ੀ ਫਾਰਮ ਡਾਊਨਲੋਡ ਕਰੋ',
+    trNoForm: 'ਫਾਰਮ ਕੇਵੀਕੇ ਦਫ਼ਤਰ ਵਿੱਚ ਮਿਲੇਗਾ।', trContact: 'ਸੰਪਰਕ',
+    trStep1: 'ਅਰਜ਼ੀ ਫਾਰਮ ਡਾਊਨਲੋਡ ਕਰਕੇ ਪ੍ਰਿੰਟ ਕਰੋ, ਜਾਂ ਕੇਵੀਕੇ ਦਫ਼ਤਰ ਤੋਂ ਲਓ।',
+    trStep2: 'ਫਾਰਮ ਭਰੋ ਅਤੇ ਹੇਠਾਂ ਦਿੱਤੇ ਦਸਤਾਵੇਜ਼ ਤਿਆਰ ਰੱਖੋ।',
+    trStep3: 'ਆਖਰੀ ਤਾਰੀਖ਼ ਤੋਂ ਪਹਿਲਾਂ ਫਾਰਮ ਅਤੇ ਦਸਤਾਵੇਜ਼ ਕੇਵੀਕੇ ਦਫ਼ਤਰ ਵਿੱਚ ਜਮ੍ਹਾਂ ਕਰੋ।',
+    f4: 'ਆਉਣ ਵਾਲੀਆਂ ਸਿਖਲਾਈਆਂ ਦੇਖੋ, ਫਾਰਮ ਡਾਊਨਲੋਡ ਕਰੋ ਅਤੇ ਕੇਵੀਕੇ ਵਿੱਚ ਅਰਜ਼ੀ ਦਿਓ',
+    language: 'ਭਾਸ਼ਾ', close: 'ਬੰਦ ਕਰੋ', kvkNote: 'ਕੇਵੀਕੇ',
   },
 };
 
-export const makeT = (lang) => (key, vars = {}) =>
-  (STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+export const makeT = (lang) => (key, vars) => fill(STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key, vars);
