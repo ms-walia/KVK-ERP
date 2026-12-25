@@ -4,13 +4,14 @@ import { farmerEmail } from '../shared/backend.js';
 import { auth } from './firebase.js';
 import { api, prefs, today, addDays, daysBetween, inr, fmtDate } from './api.js';
 import { makeT } from './i18n.js';
+import { LANGS, pickLang, term, message, weekday } from '../shared/i18n.js';
 
 const Ctx = React.createContext(null);
 const useApp = () => React.useContext(Ctx);
 
 // ---------------- Sign in with mobile number + password ----------------
 function Login({ onBrowse }) {
-  const { t } = useApp();
+  const { t, msg } = useApp();
   const [mode, setMode] = useState('in'); // 'in' | 'up'
   const [phone, setPhone] = useState('');
   const [pw, setPw] = useState('');
@@ -19,21 +20,21 @@ function Login({ onBrowse }) {
 
   const submit = async (e) => {
     e.preventDefault(); setErr(null);
-    if (!/^[6-9]\d{9}$/.test(phone)) return setErr(t('badPhone'));
-    if (pw.length < 6) return setErr(t('shortPw'));
+    if (!/^[6-9]\d{9}$/.test(phone)) return setErr('badPhone');
+    if (pw.length < 6) return setErr('shortPw');
     setBusy(true);
     try {
       if (mode === 'up') await createUserWithEmailAndPassword(auth, farmerEmail(phone), pw);
       else await signInWithEmailAndPassword(auth, farmerEmail(phone), pw);
     } catch (x) {
       const c = x.code || '';
-      setErr(c.includes('email-already-in-use') ? t('exists') : /invalid|wrong|not-found|credential/.test(c) ? t('wrongPw') : c.includes('too-many') ? t('tooMany') : x.message);
+      setErr(c.includes('email-already-in-use') ? 'exists' : /invalid|wrong|not-found|credential/.test(c) ? 'wrongPw' : c.includes('too-many') ? 'tooMany' : x.message);
     } finally { setBusy(false); }
   };
 
   return (
     <div className="hero">
-      <div className="hero-top"><LangToggle /></div>
+      <div className="hero-top"><LangPicker inline /></div>
       <div className="hero-grid">
       <div className="hero-copy">
         <div className="logo">🌾</div>
@@ -54,7 +55,7 @@ function Login({ onBrowse }) {
           <label className="lbl">{t('password')}</label>
           <input type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />
           {mode === 'up' && <div className="hint">{t('signUpHint')}</div>}
-          {err && <div className="err">{err}</div>}
+          {err && <div className="err">{msg(err)}</div>}
           <button className="btn" disabled={busy}>{busy ? '…' : mode === 'up' ? t('signUp') : t('signIn')}</button>
         </form>
         <button className="link" onClick={onBrowse}>{t('browse')}</button>
@@ -64,14 +65,24 @@ function Login({ onBrowse }) {
   );
 }
 
-function LangToggle() {
-  const { lang, setLang } = useApp();
-  return <button className="lang" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>{lang === 'en' ? 'हिंदी' : 'English'}</button>;
+/** Language choice: all three names side by side on the sign-in page, a compact menu in the header. */
+function LangPicker({ inline }) {
+  const { t, lang, setLang } = useApp();
+  if (inline) {
+    return <div className="langs" role="group" aria-label={t('language')}>{LANGS.map(([k, label]) => (
+      <button key={k} lang={k} className={lang === k ? 'lang on' : 'lang'} aria-pressed={lang === k} onClick={() => setLang(k)}>{label}</button>
+    ))}</div>;
+  }
+  return (
+    <select className="lang" value={lang} aria-label={t('language')} onChange={(e) => setLang(e.target.value)}>
+      {LANGS.map(([k, label]) => <option key={k} value={k} lang={k}>{label}</option>)}
+    </select>
+  );
 }
 
 // ---------------- KVK picker ----------------
 function KvkPicker({ value, onPick }) {
-  const { t } = useApp();
+  const { t, d } = useApp();
   const [states, setStates] = useState(null);
   const [state, setState] = useState('');
   const [district, setDistrict] = useState('');
@@ -87,20 +98,20 @@ function KvkPicker({ value, onPick }) {
       <label className="lbl">{t('state')}</label>
       <select value={state} onChange={(e) => { setState(e.target.value); setDistrict(''); }}>
         <option value="">{t('choose')}</option>
-        {states?.map((s) => <option key={s.state}>{s.state}</option>)}
+        {states?.map((s) => <option key={s.state} value={s.state}>{d(s.state)}</option>)}
       </select>
       {state && <>
         <label className="lbl">{t('district')}</label>
         <select value={district} onChange={(e) => setDistrict(e.target.value)}>
           <option value="">{t('choose')}</option>
-          {districts.map((d) => <option key={d.district}>{d.district}</option>)}
+          {districts.map((x) => <option key={x.district} value={x.district}>{d(x.district)}</option>)}
         </select>
       </>}
       {kvks.length > 0 && <>
         <label className="lbl">{t('chooseKvk')}</label>
         <div className="kvk-list">{kvks.map((k) => (
           <button key={k.id} className={`kvk-item ${value === k.id ? 'sel' : ''}`} onClick={() => onPick(k)} type="button">
-            <b>{k.name}</b><span>{k.address}</span>
+            <b>{d(k.name)}</b><span>{k.address}</span>
           </button>
         ))}</div>
       </>}
@@ -110,7 +121,7 @@ function KvkPicker({ value, onPick }) {
 
 // ---------------- Machines tab ----------------
 function Machines({ kvkId, onBook }) {
-  const { t, lang, farmer } = useApp();
+  const { t, d, msg, lang, farmer } = useApp();
   const [start, setStart] = useState(today());
   const [end, setEnd] = useState(today());
   const [data, setData] = useState(null);
@@ -138,24 +149,24 @@ function Machines({ kvkId, onBook }) {
         <button className={!onlyFree ? 'chip on' : 'chip'} onClick={() => setOnlyFree(false)}>{t('allMachines')}</button>
         <button className={onlyFree ? 'chip on' : 'chip'} onClick={() => setOnlyFree(true)}>{t('availableOnly')}</button>
       </div></div>
-      {err && <div className="err">{err === 'offline' ? t('offline') : err}</div>}
+      {err && <div className="err">{err === 'offline' ? t('offline') : msg(err)}</div>}
       {!data ? <div className="muted">…</div> : <div className="grid-cards">{items.map((e) => {
         const days = daysBetween(start, end);
         const tooLong = days > e.max_days;
         return (
           <div key={e.id} className={`card machine ${e.min_available ? '' : 'dim'}`}>
             <div className="m-head">
-              <div><b>{e.name}</b><div className="muted small">{e.category}</div></div>
-              <div className="price">{e.daily_rate ? inr(e.daily_rate) : 'Free'}<span>{e.daily_rate ? t('perDay') : ''}</span></div>
+              <div><b>{d(e.name)}</b><div className="muted small">{d(e.category)}</div></div>
+              <div className="price">{e.daily_rate ? inr(e.daily_rate) : t('trFree')}<span>{e.daily_rate ? t('perDay') : ''}</span></div>
             </div>
-            <div className="strip">{e.days.map((d) => (
-              <div key={d.date} className={`d ${d.available ? 'ok' : 'no'} ${d.date >= start && d.date <= end ? 'pick' : ''}`} title={`${d.date}: ${d.available}`}>
-                <small>{new Date(d.date + 'T00:00:00').toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'narrow' })}</small>
-                <span>{fmtDate(d.date, lang).split(' ')[0]}</span>
+            <div className="strip">{e.days.map((day) => (
+              <div key={day.date} className={`d ${day.available ? 'ok' : 'no'} ${day.date >= start && day.date <= end ? 'pick' : ''}`} title={`${day.date}: ${day.available}`}>
+                <small>{weekday(day.date, lang, true)}</small>
+                <span>{Number(day.date.slice(8))}</span>
               </div>
             ))}</div>
             <div className="m-foot">
-              <span className={e.min_available ? 'ok' : 'no'}>{e.min_available ? `${e.min_available} ${t('of')} ${e.total_qty} ${t('free')}` : t('notFree')}</span>
+              <span className={e.min_available ? 'ok' : 'no'}>{e.min_available ? t('freeOf', { n: e.min_available, total: e.total_qty }) : t('notFree')}</span>
               {tooLong ? <span className="muted small">{t('maxDays', { n: e.max_days })}</span> : (
                 <button className="btn sm" disabled={!e.min_available} onClick={() => onBook(e, start, end)}>
                   {!farmer ? t('signInToBook') : t('book')}
@@ -170,7 +181,7 @@ function Machines({ kvkId, onBook }) {
 }
 
 function BookSheet({ item, start, end, onClose, onDone }) {
-  const { t, lang } = useApp();
+  const { t, d, msg, lang } = useApp();
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -184,7 +195,7 @@ function BookSheet({ item, start, end, onClose, onDone }) {
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="bottom-sheet">
-        <h3>{item.name}</h3>
+        <h3>{d(item.name)}</h3>
         <p className="muted">{fmtDate(start, lang)} – {fmtDate(end, lang)} · {days} {t('days')}</p>
         {item.min_available > 1 && (
           <div className="qty"><span>{t('qty')}</span>
@@ -193,7 +204,7 @@ function BookSheet({ item, start, end, onClose, onDone }) {
         )}
         <textarea placeholder={t('note')} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
         <div className="total"><span>{t('total')}</span><b>{inr(item.daily_rate * qty * days)}</b></div>
-        {err && <div className="err">{err}</div>}
+        {err && <div className="err">{msg(err)}</div>}
         <button className="btn" onClick={submit} disabled={busy}>{busy ? '…' : t('bookNow')}</button>
       </div>
     </div>
@@ -202,7 +213,7 @@ function BookSheet({ item, start, end, onClose, onDone }) {
 
 // ---------------- Stock tab ----------------
 function StockTab({ kvk }) {
-  const { t } = useApp();
+  const { t, d } = useApp();
   const groups = ['feed', 'fertilizer', 'seed', 'other'].map((g) => [g, kvk.stock.filter((s) => s.type === g)]).filter(([, l]) => l.length);
   return (
     <>
@@ -212,7 +223,7 @@ function StockTab({ kvk }) {
           <h3>{t(g)}</h3>
           {list.map((s) => (
             <div key={s.id} className="stock-row">
-              <div><b>{s.name}</b>{s.certified && <span className="cert">✓ {t('certified')}</span>}<div className="muted small">{inr(s.price_per_unit)} / {s.unit}</div></div>
+              <div><b>{d(s.name)}</b>{s.certified && <span className="cert">✓ {t('certified')}</span>}<div className="muted small">{inr(s.price_per_unit)} / {d(s.unit)}</div></div>
               <span className={`lvl ${s.level}`}>{t(s.level === 'in' ? 'inStock' : s.level)}</span>
             </div>
           ))}
@@ -244,7 +255,7 @@ async function downloadForm(tr) {
 }
 
 function TrainingsTab({ kvkId, onOpen }) {
-  const { t, lang } = useApp();
+  const { t, d, msg, lang } = useApp();
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState(null);
   const [cat, setCat] = useState('');
@@ -256,17 +267,17 @@ function TrainingsTab({ kvkId, onOpen }) {
   return (
     <>
       <div className="note-box">🏢 {t('trRegisterAtKvk')}</div>
-      {err && <div className="err">{err === 'offline' ? t('offline') : err}</div>}
+      {err && <div className="err">{err === 'offline' ? t('offline') : msg(err)}</div>}
       {cats.length > 1 && <div className="chips wrap">
         <button className={!cat ? 'chip on' : 'chip'} onClick={() => setCat('')}>{t('allMachines')}</button>
-        {cats.map((c) => <button key={c} className={cat === c ? 'chip on' : 'chip'} onClick={() => setCat(c)}>{CAT_ICON[c] || '📘'} {c}</button>)}
+        {cats.map((c) => <button key={c} className={cat === c ? 'chip on' : 'chip'} onClick={() => setCat(c)}>{CAT_ICON[c] || '📘'} {d(c)}</button>)}
       </div>}
       {!shown.length ? <div className="empty">{t('trNone')}</div> : <div className="grid-cards">{shown.map((tr) => (
         <button key={tr.id} className="card training" onClick={() => onOpen(tr)}>
-          <div className="tr-cat">{CAT_ICON[tr.category] || '📘'} {tr.category}{tr.start_date <= now && <span className="tr-live">{t('trRunning')}</span>}</div>
-          <b className="tr-title">{tr.title}</b>
+          <div className="tr-cat">{CAT_ICON[tr.category] || '📘'} {d(tr.category)}{tr.start_date <= now && <span className="tr-live">{t('trRunning')}</span>}</div>
+          <b className="tr-title">{d(tr.title)}</b>
           <div className="tr-meta">📅 {dateRange(tr, lang)}{tr.timing && <> · 🕙 {tr.timing}</>}</div>
-          {tr.audience && <div className="tr-meta">👥 {tr.audience}</div>}
+          {tr.audience && <div className="tr-meta">👥 {d(tr.audience)}</div>}
           <div className="tr-foot">
             <span className={tr.registration_open ? 'ok small' : 'no small'}>
               {tr.registration_open ? (tr.last_date ? t('trApplyBy', { d: fmtDate(tr.last_date, lang) }) : t('trOpen')) : t('trClosed')}
@@ -280,7 +291,7 @@ function TrainingsTab({ kvkId, onOpen }) {
 }
 
 function TrainingSheet({ training, kvk, onClose }) {
-  const { t, lang } = useApp();
+  const { t, d, msg, lang } = useApp();
   const [tr, setTr] = useState(training);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
@@ -290,10 +301,10 @@ function TrainingSheet({ training, kvk, onClose }) {
   const steps = tr.steps?.length ? tr.steps : [t('trStep1'), t('trStep2'), t('trStep3')];
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="bottom-sheet tall" role="dialog" aria-label={tr.title}>
-        <div className="sheet-head"><div className="tr-cat">{CAT_ICON[tr.category] || '📘'} {tr.category}</div><button className="x" onClick={onClose} aria-label="Close">✕</button></div>
-        <h3 className="tr-h">{tr.title}</h3>
-        {tr.description && <p className="tr-desc">{tr.description}</p>}
+      <div className="bottom-sheet tall" role="dialog" aria-label={d(tr.title)}>
+        <div className="sheet-head"><div className="tr-cat">{CAT_ICON[tr.category] || '📘'} {d(tr.category)}</div><button className="x" onClick={onClose} aria-label={t('close')}>✕</button></div>
+        <h3 className="tr-h">{d(tr.title)}</h3>
+        {tr.description && <p className="tr-desc">{d(tr.description)}</p>}
 
         <div className="facts">
           <div><span>{t('trDates')}</span><b>{dateRange(tr, lang)}</b></div>
@@ -301,28 +312,28 @@ function TrainingSheet({ training, kvk, onClose }) {
           {tr.last_date && <div><span>{t('trLastDate')}</span><b className={tr.registration_open ? '' : 'no'}>{fmtDate(tr.last_date, lang)}</b></div>}
           <div><span>{t('trFee')}</span><b>{tr.fee ? inr(tr.fee) : t('trFree')}</b></div>
           {tr.seats ? <div><span>{t('trSeats')}</span><b>{tr.seats}</b></div> : null}
-          {tr.audience && <div><span>{t('trWho')}</span><b>{tr.audience}</b></div>}
-          {tr.venue && <div className="wide"><span>{t('trVenue')}</span><b>{tr.venue}{k?.name ? `, ${k.name}` : ''}</b></div>}
+          {tr.audience && <div><span>{t('trWho')}</span><b>{d(tr.audience)}</b></div>}
+          {tr.venue && <div className="wide"><span>{t('trVenue')}</span><b>{d(tr.venue)}{k?.name ? `, ${d(k.name)}` : ''}</b></div>}
         </div>
 
         {!tr.registration_open && <div className="err">{t('trClosedLong')}</div>}
 
         <h4>📝 {t('trHowToApply')}</h4>
-        <ol className="steps">{steps.map((st, i) => <li key={i}>{st}</li>)}</ol>
+        <ol className="steps">{steps.map((st, i) => <li key={i}>{d(st)}</li>)}</ol>
         <div className="note-box">🏢 {t('trRegisterAtKvk')}</div>
 
         <h4>📂 {t('trDocs')}</h4>
-        {tr.documents?.length ? <ul className="docs">{tr.documents.map((d, i) => <li key={i}>{d}</li>)}</ul> : <p className="muted small">{t('trDocsAsk')}</p>}
+        {tr.documents?.length ? <ul className="docs">{tr.documents.map((x, i) => <li key={i}>{d(x)}</li>)}</ul> : <p className="muted small">{t('trDocsAsk')}</p>}
 
         <h4>📄 {t('trForm')}</h4>
         {tr.form ? <>
           <button className="btn" onClick={dl} disabled={busy}>{busy ? '…' : `⬇ ${t('trDownload')}`}</button>
           <div className="hint">{tr.form.name}{tr.form.size ? ` · ${Math.max(1, Math.round(tr.form.size / 1024))} KB` : ''}</div>
         </> : <p className="muted small">{t('trNoForm')}</p>}
-        {err && <div className="err">{err}</div>}
+        {err && <div className="err">{msg(err)}</div>}
 
         {k && <div className="kvk-contact">
-          <div><b>{k.name}</b><div className="muted small">{k.address}</div>{tr.contact && <div className="small">{t('trContact')}: {tr.contact}</div>}</div>
+          <div><b>{d(k.name)}</b><div className="muted small">{k.address}</div>{tr.contact && <div className="small">{t('trContact')}: {tr.contact}</div>}</div>
           {k.phone && <a className="btn sm" href={`tel:${k.phone}`}>📞 {t('call')}</a>}
         </div>}
       </div>
@@ -332,7 +343,7 @@ function TrainingSheet({ training, kvk, onClose }) {
 
 // ---------------- Bookings tab ----------------
 function BookingsTab() {
-  const { t, lang } = useApp();
+  const { t, d, lang } = useApp();
   const [rows, setRows] = useState(null);
   const load = () => api('/farmer/bookings').then(setRows).catch(() => setRows([]));
   useEffect(() => { load(); }, []);
@@ -340,10 +351,10 @@ function BookingsTab() {
   if (!rows.length) return <div className="empty">{t('noBookings')}</div>;
   return <div className="grid-cards">{rows.map((b) => (
     <div key={b.id} className={`card booking st-${b.status}`}>
-      <div className="m-head"><b>{b.equipment_name}{b.qty > 1 ? ` ×${b.qty}` : ''}</b><span className="muted small">#{b.ref}</span></div>
+      <div className="m-head"><b>{d(b.equipment_name)}{b.qty > 1 ? ` ×${b.qty}` : ''}</b><span className="muted small">#{b.ref}</span></div>
       <div>{fmtDate(b.start_date, lang)} – {fmtDate(b.end_date, lang)} · {inr(b.amount)}</div>
       <div className={`status s-${b.status}`}>{t(`st_${b.status}`)}</div>
-      {b.staff_note && <div className="muted small">KVK: {b.staff_note}</div>}
+      {b.staff_note && <div className="muted small">{t('kvkNote')}: {b.staff_note}</div>}
       {b.status === 'requested' && (
         <button className="link danger" onClick={async () => { await api(`/farmer/bookings/${b.id}/cancel`, { method: 'POST' }); load(); }}>{t('cancel')}</button>
       )}
@@ -353,7 +364,7 @@ function BookingsTab() {
 
 // ---------------- Profile ----------------
 function Profile({ onSaved }) {
-  const { t, farmer } = useApp();
+  const { t, d, msg, farmer } = useApp();
   const [kvk, setKvk] = useState(farmer.kvk_id ? { id: farmer.kvk_id, name: farmer.kvk_name } : null);
   const [changing, setChanging] = useState(!farmer.kvk_id);
   const [busy, setBusy] = useState(false);
@@ -370,15 +381,15 @@ function Profile({ onSaved }) {
       <label className="lbl">{t('name')}</label><input name="name" defaultValue={farmer.name || ''} required />
       <label className="lbl">{t('village')}</label><input name="village" defaultValue={farmer.village || ''} required />
       <label className="lbl">{t('yourKvk')}</label>
-      {kvk && !changing ? <div className="kvk-chosen"><b>{kvk.name}</b><button type="button" className="link" onClick={() => setChanging(true)}>{t('change')}</button></div>
+      {kvk && !changing ? <div className="kvk-chosen"><b>{d(kvk.name)}</b><button type="button" className="link" onClick={() => setChanging(true)}>{t('change')}</button></div>
         : <KvkPicker value={kvk?.id} onPick={(k) => { setKvk(k); setChanging(false); }} />}
       <div className="two">
         <div><label className="lbl">{t('idType')}</label>
-          <select name="id_type" defaultValue={farmer.id_type || 'Aadhaar'}><option>Aadhaar</option><option>Kisan Credit Card</option><option>Voter ID</option><option>Land record</option></select></div>
+          <select name="id_type" defaultValue={farmer.id_type || 'Aadhaar'}>{['Aadhaar', 'Kisan Credit Card', 'Voter ID', 'Land record'].map((x) => <option key={x} value={x}>{d(x)}</option>)}</select></div>
         <div><label className="lbl">{t('idLast4')}</label><input name="id_last4" inputMode="numeric" maxLength={4} pattern="\d{4}" defaultValue={farmer.id_last4 || ''} /></div>
       </div>
       <label className="lbl">{t('land')}</label><input name="land_acres" type="number" step="0.1" min="0" defaultValue={farmer.land_acres ?? ''} />
-      {err && <div className="err">{err}</div>}
+      {err && <div className="err">{msg(err)}</div>}
       <button className="btn" disabled={busy || !kvk}>{farmer.status === 'verified' ? t('save') : t('submitForVerify')}</button>
       <button type="button" className="link" onClick={() => signOut(auth)}>{t('signOut')} ({farmer.phone})</button>
     </form>
@@ -398,8 +409,9 @@ function StatusBanner() {
 
 // ---------------- App shell ----------------
 export default function App() {
-  const [lang, setLangState] = useState(prefs.get('lang', 'en'));
-  const setLang = (l) => { setLangState(l); prefs.set('lang', l); document.documentElement.lang = l; };
+  const [lang, setLangState] = useState(() => pickLang(prefs.get('lang')));
+  const setLang = (l) => { setLangState(l); prefs.set('lang', l); };
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const t = makeT(lang);
   const [user, setUser] = useState(undefined);
   const [farmer, setFarmer] = useState(null);
@@ -426,7 +438,10 @@ export default function App() {
   useEffect(() => { if (kvkId) api(`/public/kvks/${kvkId}`).then(setKvk).catch(() => {}); else setKvk(null); }, [kvkId]);
   useEffect(() => { if (farmer && !farmer.kvk_id) setTab('profile'); }, [farmer]);
 
-  const ctx = { t, lang, setLang, farmer };
+  // d: a value from the database; msg: an error message
+  const d = (text) => term(text, lang);
+  const msg = (err) => message(t(err), lang);
+  const ctx = { t, d, msg, lang, setLang, farmer };
   if (user === undefined) return <div className="splash">🌾</div>;
   if (!user && !browsing) return <Ctx.Provider value={ctx}><Login onBrowse={() => setBrowsing(true)} /></Ctx.Provider>;
   if (user && !farmer) return <div className="splash">🌾</div>;
@@ -447,7 +462,7 @@ export default function App() {
           <div className="bar-inner">
             <div className="brand-block">
               <span className="brand-logo">🌾</span>
-              <div><div className="bar-title">{kvk?.name || t('app')}</div>{kvk && <div className="bar-sub">{kvk.district}, {kvk.state}</div>}</div>
+              <div><div className="bar-title">{kvk ? d(kvk.name) : t('app')}</div>{kvk && <div className="bar-sub">{d(kvk.district)}, {d(kvk.state)}</div>}</div>
             </div>
             {/* Laptop/desktop: navigation lives in the header */}
             <nav className="topnav">{tabs.map(([k, icon, label]) => (
@@ -455,7 +470,7 @@ export default function App() {
             ))}</nav>
             <div className="bar-actions">
               {kvk?.phone && <a className="call" href={`tel:${kvk.phone}`}>📞 <span className="call-label">{t('call')}</span></a>}
-              <LangToggle />
+              <LangPicker />
               {farmer ? <button className="lang desk-only" onClick={() => signOut(auth)}>{t('signOut')}</button>
                 : <button className="lang desk-only" onClick={() => setBrowsing(false)}>{t('signIn')}</button>}
             </div>
@@ -464,11 +479,11 @@ export default function App() {
         {kvk && (
           <section className="kvk-hero desk-only">
             <div className="kvk-hero-inner">
-              <div><h1>{kvk.name}</h1><p>{kvk.address}{kvk.host_institution ? ` · ${kvk.host_institution}` : ''}</p></div>
+              <div><h1>{d(kvk.name)}</h1><p>{kvk.address}{kvk.host_institution ? ` · ${kvk.host_institution}` : ''}</p></div>
               <div className="hero-stats">
                 <div><b>{kvk.equipment.length}</b><span>{t('equipment')}</span></div>
                 <div><b>{kvk.stock.filter((x) => x.level !== 'out').length}</b><span>{t('inStock')}</span></div>
-                {farmer && <div><b className={`st st-${farmer.status}`}>{t(`s_${farmer.status}`).split('.')[0]}</b><span>{t('profile')}</span></div>}
+                {farmer && <div><b className={`st st-${farmer.status}`}>{t(`s_${farmer.status}`).split(/[.।]/)[0]}</b><span>{t('profile')}</span></div>}
               </div>
             </div>
           </section>
