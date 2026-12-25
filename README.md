@@ -5,12 +5,13 @@ An ERP for Krishi Vigyan Kendras (KVKs) and a farmer app for booking KVK farm ma
 | Part | Who uses it | URL when deployed |
 |---|---|---|
 | **KVK ERP** (`src/erp`) | KVK managers & staff, national admins | `https://kvk-management-system.web.app/erp` |
-| **KVK Kisan farmer app** (`src/farmer`) | Farmers, on any phone (installable PWA, Hindi/English) | `https://kvk-management-system.web.app/` |
+| **KVK Kisan farmer app** (`src/farmer`) | Farmers, on any phone (installable PWA) | `https://kvk-management-system.web.app/` |
 
 Runs on the **free Spark plan**: Firebase Hosting + Authentication + Firestore only (no Cloud Functions).
 It is one web app with two pages: the farmer site at `/` and the ERP at `/erp`, built together by one `npm run build`.
 Both use the same data layer, `src/shared/backend.js`, which talks to Firestore directly.
 `firestore.rules` is the real access control.
+Both sites work in **English, Hindi and Punjabi**; see [Languages](#languages).
 
 ## What it does
 
@@ -53,6 +54,18 @@ Both use the same data layer, `src/shared/backend.js`, which talks to Firestore 
 - Roles: `admin` (national), `manager` (one KVK, edits catalogue and staff), `staff` (one KVK, day-to-day operations).
 - First admin: on a fresh project the ERP sign-in page offers "Set up the national admin" once; the rules lock it after that.
 
+## Languages
+
+The language menu is on the sign-in page and in the header of both sites. The first visit follows the phone or browser
+language, and the choice is remembered on that device.
+
+- `src/farmer/i18n.js`: farmer site text. `src/erp/i18n.js`: ERP text, with the English wording as the key.
+- `src/shared/i18n.js`: language list, dates, error messages, and standard values (categories, units, states, Punjab
+  districts, the standard machines, inputs and trainings).
+- The database keeps the original text and values are translated only when shown, so this needs no extra Firestore reads.
+  Anything typed by staff or farmers that is not a standard value is shown as typed.
+- `npm test` fails if a screen, message or standard value has no Hindi or Punjabi.
+
 ## Run locally (Firebase emulators, no cloud needed)
 
 Requirements: Node 22+, Java 11+ (for the Firestore emulator).
@@ -62,7 +75,7 @@ npm install
 npm run emulators          # terminal 1: Auth + Firestore emulators (UI at http://127.0.0.1:4001)
 npm run seed               # terminal 2: demo data (10 KVKs, equipment, stock, farmers, bookings, staff logins)
 npm run dev:web            # farmer site http://localhost:5173/ and ERP http://localhost:5173/erp
-npm test                   # 11 tests of the data layer AND the security rules, against the emulators
+npm test                   # data layer, security rules (against the emulators) and translations
 ```
 
 Demo logins (emulator only): `admin@kvk.in` / `admin12345`, `manager.ludhiana@kvk.in` / `manager123`,
@@ -123,6 +136,6 @@ Leave the Vercel project's **Root Directory** as `./`. If you change `firestore.
 - SMS / WhatsApp notifications when a booking is approved or rejected.
 - Online payment of rent (UPI) and printable receipts.
 - Farmer requests for feed/fertilizer (reserve and pick up).
-- More languages (Punjabi, Marathi, Tamil, Telugu, Bengali…) in `src/farmer/i18n.js`.
+- More languages (Marathi, Tamil, Telugu, Bengali…); see Languages.
 - Reports export (Excel) for ICAR/ATARI.
 - Native Android app on the same API.
