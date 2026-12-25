@@ -9,6 +9,8 @@ without opening the ERP. It needs Android 8 or newer.
   "Phone widget".
 - **Layouts:** it changes with the size it is dragged to (`Widgets.SIZES`): name only, one line, narrow, controls, controls with
   type buttons, and controls with a list of items. The three smallest open a small form instead of changing stock directly.
+- **Languages:** English, Hindi and Punjabi, following the phone's language (`res/values*/strings.xml`; new text needs all three). Item
+  names show as stored.
 - **Data:** `Api.java` talks to Firestore over REST as the signed-in person, so `firestore.rules` decides what is allowed. The
   stock change and its history entry are saved together, and an operation id stops a repeated save from counting twice.
 - **Reads:** the list reloads every 3 hours, on the refresh button and after Cancel, to keep Firestore reads low. Changes made

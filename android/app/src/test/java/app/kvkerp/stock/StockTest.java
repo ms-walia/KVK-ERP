@@ -300,6 +300,30 @@ public class StockTest {
         draw("pixel-4x3-issue", 330, 300);
     }
 
+    @Test
+    @Config(qualifiers = "+hi")
+    public void hindiFits() throws Exception {
+        languageFits("hi");
+    }
+
+    @Test
+    @Config(qualifiers = "+pa")
+    public void punjabiFits() throws Exception {
+        languageFits("pa");
+    }
+
+    private void languageFits(String lang) throws Exception {
+        assertFalse(c.getString(R.string.issue).equals("Issue"));
+        login("staff.ludhiana", "staff1234");
+        for (String mode : new String[]{Store.BROWSE, Store.ISSUE, Store.ADD}) {
+            for (int[] s : Widgets.SIZES) {
+                store.select(W, named("Vermicompost").id);
+                if (!mode.equals(Store.BROWSE)) store.ask(W, mode);
+                draw(lang + "-" + mode, s[0], s[1]);
+            }
+        }
+    }
+
     private void draw(String label, int w, int h) throws Exception {
         float d = c.getResources().getDisplayMetrics().density;
         FrameLayout parent = new FrameLayout(c);
