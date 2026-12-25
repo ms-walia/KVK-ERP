@@ -13,6 +13,11 @@ Both use the same data layer, `src/shared/backend.js`, which talks to Firestore 
 `firestore.rules` is the real access control.
 Both sites work in **English, Hindi and Punjabi**; see [Languages](#languages).
 
+Each part installs as a separate app from the browser (Chrome/Edge: install icon in the address bar or menu; iPhone: Share →
+Add to Home Screen). The farmer app uses `public/manifest.webmanifest`, the ERP `public/erp/manifest.webmanifest`. The ERP is
+not cached for offline use: it needs a connection. The farmer site opens at `/` and changes its address to `/kisan`, because an
+installed app that covered `/` would also claim `/erp` and show the ERP as "KVK Kisan". Keep the two scopes separate.
+
 ## What it does
 
 **KVK ERP**
