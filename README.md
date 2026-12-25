@@ -12,6 +12,11 @@ It is one web app with two pages: the farmer site at `/` and the ERP at `/erp`, 
 Both use the same data layer, `src/shared/backend.js`, which talks to Firestore directly.
 `firestore.rules` is the real access control.
 
+Each part installs as a separate app from the browser (Chrome/Edge: install icon in the address bar or menu; iPhone: Share →
+Add to Home Screen). The farmer app uses `public/manifest.webmanifest`, the ERP `public/erp/manifest.webmanifest`. The ERP is
+not cached for offline use: it needs a connection. Because the farmer app covers the whole address, a browser that already has
+it installed may not offer the ERP; install the ERP first on a device that needs both.
+
 ## What it does
 
 **KVK ERP**
