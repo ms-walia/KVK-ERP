@@ -1,0 +1,26 @@
+name: Android stock widget
+on:
+  pull_request:
+    paths: ['android/**', 'firestore.rules', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', 'firestore.rules', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - run: npm ci
+      # Tests run against the Firebase emulators with the real firestore.rules and the seed data.
+      - run: npx firebase emulators:exec --project demo-kvk --only auth,firestore "npm run seed && gradle -p android assembleDebug testDebugUnitTest"
+      - uses: actions/upload-artifact@v4
+        with: { name: kvk-stock-debug-apk, path: android/app/build/outputs/apk/debug/*.apk }
