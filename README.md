@@ -4,7 +4,7 @@ An ERP for Krishi Vigyan Kendras (KVKs) and a farmer app for booking KVK farm ma
 
 | Part | Who uses it | URL when deployed |
 |---|---|---|
-| **KVK ERP** (`src/erp`) | KVK managers & staff, national admins (installable as its own app) | `https://kvk-management-system.web.app/erp` |
+| **KVK ERP** (`src/erp`) | KVK managers & staff, national admins | `https://kvk-management-system.web.app/erp` |
 | **KVK Kisan farmer app** (`src/farmer`) | Farmers, on any phone (installable PWA, Hindi/English) | `https://kvk-management-system.web.app/` |
 
 Runs on the **free Spark plan**: Firebase Hosting + Authentication + Firestore only (no Cloud Functions).
