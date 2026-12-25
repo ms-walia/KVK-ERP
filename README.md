@@ -14,8 +14,8 @@ Both use the same data layer, `src/shared/backend.js`, which talks to Firestore 
 
 Each part installs as a separate app from the browser (Chrome/Edge: install icon in the address bar or menu; iPhone: Share →
 Add to Home Screen). The farmer app uses `public/manifest.webmanifest`, the ERP `public/erp/manifest.webmanifest`. The ERP is
-not cached for offline use: it needs a connection. Because the farmer app covers the whole address, a browser that already has
-it installed may not offer the ERP; install the ERP first on a device that needs both.
+not cached for offline use: it needs a connection. The farmer site opens at `/` and changes its address to `/kisan`, because an
+installed app that covered `/` would also claim `/erp` and show the ERP as "KVK Kisan". Keep the two scopes separate.
 
 ## What it does
 
