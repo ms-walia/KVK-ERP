@@ -1,0 +1,5 @@
+package app.kvkerp.erp
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()

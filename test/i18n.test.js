@@ -7,6 +7,7 @@ import { STRINGS as ERP } from '../src/erp/i18n.js';
 import { MESSAGES, term, message, dateText, weekday, pickLang } from '../src/shared/i18n.js';
 import { TRAINING_CATEGORIES } from '../src/shared/backend.js';
 import * as demo from '../src/shared/demo-data.js';
+import { FILE, content } from '../scripts/flutter-data.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const vars = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
@@ -79,4 +80,8 @@ test('dates and language choice', () => {
   assert.equal(dateText('2026-12-25', 'en'), '25 Dec');
   assert.equal(weekday('2026-12-25', 'hi'), 'शुक्र');
   assert.equal(pickLang('pa'), 'pa');
+});
+
+test('the Flutter app has the current words and lists', () => {
+  assert.equal(readFileSync(FILE, 'utf8'), content(), 'run `npm run flutter-data`');
 });
