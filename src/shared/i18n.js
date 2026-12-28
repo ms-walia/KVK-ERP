@@ -21,12 +21,12 @@ export const table = (rows) => Object.fromEntries(rows.map(([en, hi, pa]) => [en
 
 // ---------------- Dates ----------------
 // Written out here because Chrome and many phones ship without Punjabi date names.
-const MONTHS = {
+export const MONTHS = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'],
   hi: ['जन.', 'फ़र.', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अग.', 'सित.', 'अक्टू.', 'नव.', 'दिस.'],
   pa: ['ਜਨ.', 'ਫ਼ਰ.', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗ.', 'ਸਤੰ.', 'ਅਕਤੂ.', 'ਨਵੰ.', 'ਦਸੰ.'],
 };
-const WEEKDAYS = {
+export const WEEKDAYS = {
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   hi: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
   pa: ['ਐਤ', 'ਸੋਮ', 'ਮੰਗਲ', 'ਬੁੱਧ', 'ਵੀਰ', 'ਸ਼ੁੱਕਰ', 'ਸ਼ਨੀ'],
@@ -41,7 +41,7 @@ export const dateText = (d, lang) => `${local(d).getDate()} ${MONTHS[lang][local
 export const weekday = (d, lang, narrow) => (narrow ? WEEKDAYS_NARROW : WEEKDAYS)[lang][local(d).getDay()];
 
 // ---------------- Common data values ----------------
-const PLACES = table([
+export const PLACES = table([
   // States and union territories
   ['Andhra Pradesh', 'आंध्र प्रदेश', 'ਆਂਧਰਾ ਪ੍ਰਦੇਸ਼'], ['Arunachal Pradesh', 'अरुणाचल प्रदेश', 'ਅਰੁਣਾਚਲ ਪ੍ਰਦੇਸ਼'],
   ['Assam', 'असम', 'ਅਸਾਮ'], ['Bihar', 'बिहार', 'ਬਿਹਾਰ'], ['Chhattisgarh', 'छत्तीसगढ़', 'ਛੱਤੀਸਗੜ੍ਹ'], ['Goa', 'गोवा', 'ਗੋਆ'],
@@ -70,7 +70,7 @@ const PLACES = table([
   ['Baramati', 'बारामती', 'ਬਾਰਾਮਤੀ'], ['Nashik', 'नासिक', 'ਨਾਸਿਕ'], ['Bengaluru Rural', 'बेंगलुरु ग्रामीण', 'ਬੈਂਗਲੁਰੂ ਦਿਹਾਤੀ'], ['Coimbatore', 'कोयंबटूर', 'ਕੋਇੰਬਟੂਰ'],
 ]);
 
-const TERMS = table([
+export const TERMS = table([
   // Machine and training categories
   ['Tractor', 'ट्रैक्टर', 'ਟਰੈਕਟਰ'], ['Tillage', 'जुताई', 'ਵਾਹੀ'], ['Sowing', 'बुवाई', 'ਬਿਜਾਈ'], ['Transplanting', 'रोपाई', 'ਲੁਆਈ'],
   ['Land preparation', 'खेत की तैयारी', 'ਖੇਤ ਦੀ ਤਿਆਰੀ'], ['Plant protection', 'पौध संरक्षण', 'ਪੌਦ ਸੁਰੱਖਿਆ'], ['Harvesting', 'कटाई', 'ਵਾਢੀ'],
@@ -225,7 +225,7 @@ export const MESSAGES = table([
 ]);
 
 // Field names that appear inside the messages above
-const FIELDS = table([
+export const FIELDS = table([
   ['Start date', 'शुरू की तारीख', 'ਸ਼ੁਰੂ ਦੀ ਤਾਰੀਖ਼'], ['End date', 'अंतिम तारीख', 'ਆਖਰੀ ਤਾਰੀਖ਼'], ['start', 'शुरू की तारीख', 'ਸ਼ੁਰੂ ਦੀ ਤਾਰੀਖ਼'], ['end', 'अंतिम तारीख', 'ਆਖਰੀ ਤਾਰੀਖ਼'],
   ['start_date', 'शुरू की तारीख', 'ਸ਼ੁਰੂ ਦੀ ਤਾਰੀਖ਼'], ['end_date', 'अंतिम तारीख', 'ਆਖਰੀ ਤਾਰੀਖ਼'],
   ['Last date to apply', 'आवेदन की अंतिम तिथि', 'ਅਰਜ਼ੀ ਦੀ ਆਖਰੀ ਤਾਰੀਖ਼'], ['Daily rate', 'प्रतिदिन किराया', 'ਰੋਜ਼ਾਨਾ ਕਿਰਾਇਆ'], ['Quantity', 'मात्रा', 'ਮਾਤਰਾ'],
@@ -234,7 +234,7 @@ const FIELDS = table([
 ]);
 
 // Firebase sign-in errors arrive as "Firebase: Error (auth/some-code)."
-const AUTH_CODES = {
+export const AUTH_CODES = {
   'network-request-failed': 'No internet connection. Please try again.',
   'too-many-requests': 'Too many attempts. Try again later.',
   'invalid-email': 'Enter a valid email address',

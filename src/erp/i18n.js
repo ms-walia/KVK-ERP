@@ -290,6 +290,16 @@ export const STRINGS = table([
   ['Remove the current form', 'मौजूदा फॉर्म हटाएं', 'ਮੌਜੂਦਾ ਫਾਰਮ ਹਟਾਓ'],
   ['Click again to delete for good', 'हमेशा के लिए हटाने को दोबारा दबाएं', 'ਪੱਕਾ ਹਟਾਉਣ ਲਈ ਦੁਬਾਰਾ ਦਬਾਓ'],
   ['Delete training', 'प्रशिक्षण हटाएं', 'ਸਿਖਲਾਈ ਹਟਾਓ'],
+
+  // Only in the Flutter app (mobile/)
+  ['Stock', 'स्टॉक', 'ਸਟਾਕ'],
+  ['More', 'और', 'ਹੋਰ'],
+  ['Try again', 'फिर कोशिश करें', 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ'],
+  ['Please fill this in', 'कृपया इसे भरें', 'ਕਿਰਪਾ ਕਰਕੇ ਇਹ ਭਰੋ'],
+  ['Enter a number', 'संख्या डालें', 'ਗਿਣਤੀ ਭਰੋ'],
+  ['Choose a file', 'फाइल चुनें', 'ਫਾਈਲ ਚੁਣੋ'],
+  ['Clear', 'हटाएं', 'ਹਟਾਓ'],
+  ['No internet. Showing the last data received.', 'इंटरनेट नहीं है। आखिरी बार मिला डेटा दिख रहा है।', 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਆਖਰੀ ਵਾਰ ਮਿਲਿਆ ਡਾਟਾ ਦਿਖ ਰਿਹਾ ਹੈ।'],
 ]);
 
 /** Screen text. */

@@ -1,0 +1,51 @@
+name: Flutter ERP app
+on:
+  pull_request:
+    paths: ['mobile/**', 'src/shared/**', 'src/erp/i18n.js', 'firestore.rules', 'scripts/seed.js', '.github/workflows/mobile.yml']
+  push:
+    branches: [main]
+    paths: ['mobile/**', 'src/shared/**', 'src/erp/i18n.js', 'firestore.rules', 'scripts/seed.js', '.github/workflows/mobile.yml']
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.50.4, channel: stable, cache: true }
+      - run: npm ci
+      - name: Shared words and lists are up to date
+        run: node --test test/i18n.test.js
+      - name: Analyze and unit test
+        working-directory: mobile
+        run: flutter analyze && flutter test
+      - name: Build the app
+        working-directory: mobile
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with: { name: kvk-erp-apk, path: mobile/build/app/outputs/flutter-apk/app-release.apk }
+      - name: Allow the virtual phone to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # First the exact app file built above, then every screen against the Firebase emulators.
+      - name: Run on a virtual phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            bash mobile/tool/smoke.sh mobile/build/app/outputs/flutter-apk/app-release.apk
+            npx firebase emulators:exec --project demo-kvk --only auth,firestore "npm run seed && cd mobile && flutter test integration_test --dart-define=EMULATOR=10.0.2.2"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screens, path: smoke/ }

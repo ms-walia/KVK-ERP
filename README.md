@@ -18,6 +18,11 @@ Add to Home Screen). The farmer app uses `public/manifest.webmanifest`, the ERP 
 not cached for offline use: it needs a connection. The farmer site opens at `/` and changes its address to `/kisan`, because an
 installed app that covered `/` would also claim `/erp` and show the ERP as "KVK Kisan". Keep the two scopes separate.
 
+## Staff app for Android
+
+`mobile/` holds the ERP as a Flutter app. It uses the same Firebase project, logins, data and rules as the web ERP, and has
+its own copy of the checks in `src/shared/backend.js`. See `mobile/README.md`.
+
 ## What it does
 
 **KVK ERP**
