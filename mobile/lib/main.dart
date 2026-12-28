@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'backend.dart';
@@ -29,9 +28,7 @@ class KvkErp extends StatelessWidget {
           theme: erpTheme(),
           locale: Locale(code),
           supportedLocales: [for (final l in languages) Locale(l.$1)],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
-          ],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           // Rebuilds every screen when the language changes, because screens read it through t().
           home: _Gate(key: ValueKey(code)),
         ),
