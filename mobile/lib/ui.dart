@@ -244,7 +244,7 @@ class _LiveState<T> extends State<Live<T>> {
   }
 
   void _start() {
-    _sub?.cancel();
+    _sub?.cancel().ignore(); // the page no longer needs it, so a late refusal does not matter
     _error = null;
     void done() {
       if (_waiting?.isCompleted == false) _waiting!.complete();
@@ -277,7 +277,7 @@ class _LiveState<T> extends State<Live<T>> {
 
   @override
   void dispose() {
-    _sub?.cancel();
+    _sub?.cancel().ignore(); // the page no longer needs it, so a late refusal does not matter
     super.dispose();
   }
 
