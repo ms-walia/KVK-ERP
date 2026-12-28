@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.AdapterView;
@@ -26,17 +27,38 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         setContentView(R.layout.activity_main);
         store = new Store(getApplicationContext());
-        findViewById(R.id.sign_in).setOnClickListener(v -> signIn());
-        ((EditText) findViewById(R.id.password)).setOnEditorActionListener((v, action, e) -> {
-            if (action == EditorInfo.IME_ACTION_DONE) signIn();
-            return false;
+        findViewById(R.id.sign_in).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                signIn();
+            }
         });
-        findViewById(R.id.pin).setOnClickListener(v -> pin());
-        findViewById(R.id.open_sheet).setOnClickListener(v -> startActivity(new Intent(this, SheetActivity.class)));
-        findViewById(R.id.sign_out).setOnClickListener(v -> {
-            store.clear();
-            Widgets.drawAll(getApplicationContext());
-            show();
+        ((EditText) findViewById(R.id.password)).setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            @Override
+            public boolean onEditorAction(TextView v, int action, KeyEvent e) {
+                if (action == EditorInfo.IME_ACTION_DONE) signIn();
+                return false;
+            }
+        });
+        findViewById(R.id.pin).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pin();
+            }
+        });
+        findViewById(R.id.open_sheet).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SheetActivity.class));
+            }
+        });
+        findViewById(R.id.sign_out).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                store.clear();
+                Widgets.drawAll(getApplicationContext());
+                show();
+            }
         });
         show();
     }
@@ -64,32 +86,51 @@ public class MainActivity extends Activity {
         if (email.isEmpty() || pass.isEmpty()) return;
         working = true;
         error(getString(R.string.signing_in));
-        new Thread(() -> {
-            String failed = null;
-            try {
-                new Api(store).signIn(email, pass);
-                if (store.signedIn()) StockWidget.load(getApplicationContext());
-            } catch (Api.Failure e) {
-                failed = getString(e.message, e.args);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String failed = null;
+                try {
+                    new Api(store).signIn(email, pass);
+                    if (store.signedIn()) StockWidget.load(getApplicationContext());
+                } catch (Api.Failure e) {
+                    failed = getString(e.message, e.args);
+                }
+                String text = failed;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        working = false;
+                        error(text);
+                        if (text == null) password.setText("");
+                        show();
+                    }
+                });
             }
-            String text = failed;
-            runOnUiThread(() -> {
-                working = false;
-                error(text);
-                if (text == null) password.setText("");
-                show();
-            });
         }).start();
     }
 
     /** National admins belong to no KVK, so they choose which one the widget works on. */
     private void loadKvks() {
-        new Thread(() -> {
-            try {
-                List<String[]> kvks = new Api(store).kvks();
-                runOnUiThread(() -> fillKvks(kvks));
-            } catch (Api.Failure e) {
-                runOnUiThread(() -> error(getString(e.message, e.args)));
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    List<String[]> kvks = new Api(store).kvks();
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            fillKvks(kvks);
+                        }
+                    });
+                } catch (Api.Failure e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            error(getString(e.message, e.args));
+                        }
+                    });
+                }
             }
         }).start();
     }
@@ -112,7 +153,12 @@ public class MainActivity extends Activity {
                 String[] k = kvks.get(i);
                 if (k[0].equals(store.get("kvk"))) return;
                 store.set("kvk", k[0], "kvk_name", k[1], "items", null);
-                new Thread(() -> StockWidget.load(getApplicationContext())).start();
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        StockWidget.load(getApplicationContext());
+                    }
+                }).start();
             }
 
             @Override

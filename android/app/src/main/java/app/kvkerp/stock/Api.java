@@ -13,6 +13,7 @@ import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -105,7 +106,12 @@ final class Api {
                 JSONObject d = rows.getJSONObject(i).optJSONObject("document");
                 if (d != null) out.add(new String[]{idOf(d), str(d.getJSONObject("fields"), "name")});
             }
-            Collections.sort(out, (a, b) -> a[1].compareToIgnoreCase(b[1]));
+            Collections.sort(out, new Comparator<String[]>() {
+                @Override
+                public int compare(String[] a, String[] b) {
+                    return a[1].compareToIgnoreCase(b[1]);
+                }
+            });
             return out;
         } catch (IOException e) {
             throw new Failure(R.string.no_connection);
@@ -157,8 +163,13 @@ final class Api {
                 if (f.has("active") && !f.getJSONObject("active").optBoolean("booleanValue")) continue;
                 items.add(item(d));
             }
-            Collections.sort(items, (a, b) -> a.type.equals(b.type) ? a.name.compareToIgnoreCase(b.name)
-                    : Widgets.TYPES.indexOf(a.type) - Widgets.TYPES.indexOf(b.type));
+            Collections.sort(items, new Comparator<Item>() {
+                @Override
+                public int compare(Item a, Item b) {
+                    return a.type.equals(b.type) ? a.name.compareToIgnoreCase(b.name)
+                        : Widgets.TYPES.indexOf(a.type) - Widgets.TYPES.indexOf(b.type);
+                }
+            });
             if (kvk != null && kvk.equals(store.get("kvk"))) store.setItems(items);
         } catch (IOException e) {
             throw new Failure(R.string.no_connection);

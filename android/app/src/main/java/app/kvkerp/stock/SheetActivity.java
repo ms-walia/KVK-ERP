@@ -65,10 +65,30 @@ public class SheetActivity extends Activity {
         a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         r.setAdapter(a);
 
-        findViewById(R.id.issue).setOnClickListener(v -> setAdd(false));
-        findViewById(R.id.add).setOnClickListener(v -> setAdd(true));
-        findViewById(R.id.save).setOnClickListener(v -> save());
-        findViewById(R.id.close).setOnClickListener(v -> finish());
+        findViewById(R.id.issue).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setAdd(false);
+            }
+        });
+        findViewById(R.id.add).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setAdd(true);
+            }
+        });
+        findViewById(R.id.save).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                save();
+            }
+        });
+        findViewById(R.id.close).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
         setAdd(saved != null ? saved.getBoolean("add") : Store.ADD.equals(getIntent().getStringExtra("mode")));
     }
 
@@ -140,29 +160,35 @@ public class SheetActivity extends Activity {
         boolean adding = add;
         working = true;
         status(getString(R.string.saving), false);
-        new Thread(() -> {
-            String text;
-            boolean ok = false;
-            try {
-                Item now = new Api(store).adjust(it.id, change, reason, id);
-                text = getString(adding ? R.string.done_add : R.string.done_issue, Item.num(amount), Item.num(now.quantity), now.unit);
-                ok = true;
-            } catch (Api.Failure e) {
-                text = getString(e.message, e.args);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String text;
+                boolean ok = false;
+                try {
+                    Item now = new Api(store).adjust(it.id, change, reason, id);
+                    text = getString(adding ? R.string.done_add : R.string.done_issue, Item.num(amount), Item.num(now.quantity), now.unit);
+                    ok = true;
+                } catch (Api.Failure e) {
+                    text = getString(e.message, e.args);
+                }
+                Widgets.drawAll(getApplicationContext());
+                String t = text;
+                boolean done = ok;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        working = false;
+                        status(t, !done);
+                        if (!done) return;
+                        opFor = null;
+                        field.setText("");
+                        List<Item> fresh = store.items();
+                        if (fresh != null && fresh.size() == items.size()) items = fresh;
+                        fill(findViewById(R.id.item), labels());
+                    }
+                });
             }
-            Widgets.drawAll(getApplicationContext());
-            String t = text;
-            boolean done = ok;
-            runOnUiThread(() -> {
-                working = false;
-                status(t, !done);
-                if (!done) return;
-                opFor = null;
-                field.setText("");
-                List<Item> fresh = store.items();
-                if (fresh != null && fresh.size() == items.size()) items = fresh;
-                fill(findViewById(R.id.item), labels());
-            });
         }).start();
     }
 }

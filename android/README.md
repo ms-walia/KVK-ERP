@@ -23,4 +23,10 @@ Firebase emulators with seed data: from the repo root,
 `npx firebase emulators:exec --project demo-kvk --only auth,firestore "npm run seed && gradle -p android testDebugUnitTest"`.
 Every pull request that touches this folder builds and tests it on GitHub.
 
+`release/KVK-Stock.apk` is the file staff install. GitHub opens that exact file on virtual phones (Android 10 and 15), then signs in,
+places the widget and issues stock on them (`check-on-phone.sh`).
+
+The app code uses no lambdas: the release file is made with Ubuntu's older `dx` tool, which turns them into calls that crash on
+phones. A build by Android Studio or Gradle has no such limit.
+
 Release builds must always be signed with the same key, or phones refuse the update. The key is not in this repo.

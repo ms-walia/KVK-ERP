@@ -84,25 +84,33 @@ public class StockWidget extends AppWidgetProvider {
         double qty = store.qty(id, it);
         store.setMode(id, Store.SAVING, null);
         Widgets.draw(c, id);
-        background(() -> {
-            try {
-                Item now = new Api(store).adjust(it.id, add ? qty : -qty, reason, op);
-                store.setMode(id, Store.BROWSE, c.getString(add ? R.string.done_add : R.string.done_issue,
-                        Item.num(qty), Item.num(now.quantity), now.unit));
-            } catch (Api.Failure e) {
-                // Keep asking after a connection problem, with the same op, so trying again is safe.
-                boolean retry = e.message == R.string.not_confirmed || e.message == R.string.no_connection
-                        || e.message == R.string.failed || e.message == R.string.busy;
-                store.setMode(id, retry ? asked : Store.BROWSE, c.getString(e.message, e.args));
-            } catch (RuntimeException e) {
-                store.setMode(id, asked, c.getString(R.string.failed));
+        background(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Item now = new Api(store).adjust(it.id, add ? qty : -qty, reason, op);
+                    store.setMode(id, Store.BROWSE, c.getString(add ? R.string.done_add : R.string.done_issue,
+                            Item.num(qty), Item.num(now.quantity), now.unit));
+                } catch (Api.Failure e) {
+                    // Keep asking after a connection problem, with the same op, so trying again is safe.
+                    boolean retry = e.message == R.string.not_confirmed || e.message == R.string.no_connection
+                            || e.message == R.string.failed || e.message == R.string.busy;
+                    store.setMode(id, retry ? asked : Store.BROWSE, c.getString(e.message, e.args));
+                } catch (RuntimeException e) {
+                    store.setMode(id, asked, c.getString(R.string.failed));
+                }
+                Widgets.drawAll(c);
             }
-            Widgets.drawAll(c);
         });
     }
 
     private void refresh(Context c) {
-        background(() -> load(c));
+        background(new Runnable() {
+            @Override
+            public void run() {
+                load(c);
+            }
+        });
     }
 
     /** Loads the stock list and redraws every widget. Call off the main thread. */
@@ -122,11 +130,14 @@ public class StockWidget extends AppWidgetProvider {
 
     private void background(Runnable work) {
         PendingResult result = goAsync();
-        new Thread(() -> {
-            try {
-                work.run();
-            } finally {
-                if (result != null) result.finish();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    work.run();
+                } finally {
+                    if (result != null) result.finish();
+                }
             }
         }).start();
     }
