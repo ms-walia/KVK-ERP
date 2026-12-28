@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/green</item>
+        <item name="android:windowBackground">@color/panel</item>
+        <item name="android:statusBarColor">@color/panel</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="SheetTheme" parent="android:Theme.Material.Light.Dialog.NoActionBar.MinWidth">
+        <item name="android:colorAccent">@color/green</item>
+        <item name="android:windowBackground">@drawable/bg_widget</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+    </style>
+    <style name="Btn">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:background">@drawable/bg_soft</item>
+    </style>
+    <style name="Btn.Green">
+        <item name="android:textColor">@color/on_green</item>
+        <item name="android:background">@drawable/bg_green</item>
+    </style>
+    <style name="Btn.Square">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_weight">0</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="Big" parent="Btn">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_weight">0</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="Big.Green">
+        <item name="android:textColor">@color/on_green</item>
+        <item name="android:background">@drawable/bg_green</item>
+    </style>
+    <style name="Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="Input">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+</resources>

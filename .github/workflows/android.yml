@@ -1,0 +1,58 @@
+name: Android stock widget
+on:
+  pull_request:
+    paths: ['android/**', 'firestore.rules', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', 'firestore.rules', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - run: npm ci
+      # Tests run against the Firebase emulators with the real firestore.rules and the seed data.
+      - run: npx firebase emulators:exec --project demo-kvk --only auth,firestore "npm run seed && gradle -p android assembleDebug testDebugUnitTest"
+      - uses: actions/upload-artifact@v4
+        with: { name: kvk-stock-debug-apk, path: android/app/build/outputs/apk/debug/*.apk }
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { api: [29, 35] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - run: npm ci
+      - name: Let the virtual phone use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the Firebase emulators with sample data
+        run: |
+          nohup npx firebase emulators:start --project demo-kvk --only auth,firestore > emulators.log 2>&1 &
+          timeout 120 sh -c 'until grep -q "All emulators ready" emulators.log; do sleep 1; done'
+          npm run seed
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: ./android/check-on-phone.sh
